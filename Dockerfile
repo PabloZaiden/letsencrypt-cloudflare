@@ -1,4 +1,4 @@
-FROM certbot/dns-cloudflare:v5.9.0@sha256:8216d4732d11772a9cf2fb30d022abf9eec7c83af2e33f002aa9e371c5192b67
+FROM certbot/dns-cloudflare:v5.10.0
 
 LABEL org.opencontainers.image.source="https://github.com/PabloZaiden/letsencrypt-cloudflare"
 

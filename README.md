@@ -121,7 +121,7 @@ CI also builds/runs the actual container. Pushes to `main` publish Linux amd64 a
 arm64 images at `ghcr.io/pablozaiden/letsencrypt-cloudflare:main` and immutable
 `sha-<commit>` tags; pull requests do not publish.
 
-The official base image is pinned by version and digest. `KUBECTL_VERSION` is a
+The official base image uses an explicit release tag. `KUBECTL_VERSION` is a
 pinned build argument; choose a version within one minor version of your
 Kubernetes API server when updating/building it.
 
