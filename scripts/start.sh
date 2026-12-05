@@ -33,11 +33,11 @@ if [ "$TESTING" = true ] && [ -n "${KUBERNETES_SECRET:-}" ] &&
   fail "TESTING=true requires a KUBERNETES_SECRET ending in -staging (or no Kubernetes Secret)"
 fi
 
-CERT_MODE="${ACME_CERT_MODE-ecdsa-p384}"
+CERT_MODE="${CERT_MODE-ecdsa-p384}"
 case "$CERT_MODE" in
   ecdsa-p384) CERT_MODE_ARGS=(--key-type ecdsa --elliptic-curve secp384r1) ;;
   ecdsa-p256) CERT_MODE_ARGS=(--key-type ecdsa --elliptic-curve secp256r1) ;;
-  *) fail "ACME_CERT_MODE must be ecdsa-p384 or ecdsa-p256" ;;
+  *) fail "CERT_MODE must be ecdsa-p384 or ecdsa-p256" ;;
 esac
 
 PROPAGATION_SECONDS="${CLOUDFLARE_PROPAGATION_SECONDS:-60}"

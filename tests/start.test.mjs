@@ -105,7 +105,7 @@ for (const [mode, curve] of [
   ['ecdsa-p256', 'secp256r1'],
 ]) {
   test(`uses ${curve} on issuance and renewal without forcing reissuance`, t => {
-    const result = run(t, { ACME_CERT_MODE: mode });
+    const result = run(t, { CERT_MODE: mode });
     assert.equal(result.status, 99, result.stderr);
     const certbot = result.events.filter(event => event.tool === 'certbot');
     assert.deepEqual(certbot.map(event => event.args[0]), ['certonly', 'renew']);
@@ -185,8 +185,8 @@ for (const [name, overrides, message] of [
   ['invalid propagation interval', { CLOUDFLARE_PROPAGATION_SECONDS: 'oops' }, /non-negative integer/],
   ['invalid testing flag', { TESTING: 'yes' }, /must be true or false/],
   ['invalid wildcard flag', { LETSENCRYPT_WILDCARD: 'yes' }, /must be true or false/],
-  ['unsupported certificate mode', { ACME_CERT_MODE: 'mtc' }, /ACME_CERT_MODE must be/],
-  ['empty certificate mode', { ACME_CERT_MODE: '' }, /ACME_CERT_MODE must be/],
+  ['unsupported certificate mode', { CERT_MODE: 'mtc' }, /CERT_MODE must be/],
+  ['empty certificate mode', { CERT_MODE: '' }, /CERT_MODE must be/],
   ['invalid ownership', { GID: 'oops' }, /UID and GID/],
 ]) {
   test(`rejects ${name} before issuing`, t => {
