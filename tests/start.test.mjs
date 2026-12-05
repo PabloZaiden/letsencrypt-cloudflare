@@ -100,6 +100,26 @@ test('issues base + wildcard and publishes initial and renewed files', t => {
   assert.ok(result.events.some(event => event.tool === 'chown' && event.args.includes('1000:1001')));
 });
 
+for (const [mode, curve] of [
+  [undefined, 'secp384r1'],
+  ['ecdsa-p256', 'secp256r1'],
+]) {
+  test(`uses ${curve} on issuance and renewal without forcing reissuance`, t => {
+    const result = run(t, { ACME_CERT_MODE: mode });
+    assert.equal(result.status, 99, result.stderr);
+    const certbot = result.events.filter(event => event.tool === 'certbot');
+    assert.deepEqual(certbot.map(event => event.args[0]), ['certonly', 'renew']);
+    for (const { args } of certbot) {
+      assert.ok(args.includes('--key-type'));
+      assert.equal(args[args.indexOf('--key-type') + 1], 'ecdsa');
+      assert.ok(args.includes('--elliptic-curve'));
+      assert.equal(args[args.indexOf('--elliptic-curve') + 1], curve);
+      assert.ok(!args.includes('--force-renewal'));
+    }
+    assert.ok(certbot[0].args.includes('--keep-until-expiring'));
+  });
+}
+
 test('credentials are persisted privately for renewal', t => {
   const result = run(t);
   const path = join(result.config, 'cloudflare.ini');
@@ -165,6 +185,8 @@ for (const [name, overrides, message] of [
   ['invalid propagation interval', { CLOUDFLARE_PROPAGATION_SECONDS: 'oops' }, /non-negative integer/],
   ['invalid testing flag', { TESTING: 'yes' }, /must be true or false/],
   ['invalid wildcard flag', { LETSENCRYPT_WILDCARD: 'yes' }, /must be true or false/],
+  ['unsupported certificate mode', { ACME_CERT_MODE: 'mtc' }, /ACME_CERT_MODE must be/],
+  ['empty certificate mode', { ACME_CERT_MODE: '' }, /ACME_CERT_MODE must be/],
   ['invalid ownership', { GID: 'oops' }, /UID and GID/],
 ]) {
   test(`rejects ${name} before issuing`, t => {

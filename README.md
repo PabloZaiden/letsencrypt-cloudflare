@@ -29,6 +29,7 @@ shared with a separate Cloudflare DDNS container.
 
 | Variable | Default | Description |
 | --- | --- | --- |
+| `ACME_CERT_MODE` | `ecdsa-p384` | Certificate issuance mode for new certificates and renewals; use `ecdsa-p256` to select P-256 |
 | `CLOUDFLARE_API_TOKEN` | required | Zone-scoped Cloudflare API Token |
 | `LETSENCRYPT_DOMAIN` | required | Lowercase base domain, e.g. `home.example.com` |
 | `LETSENCRYPT_WILDCARD` | `false` | Also request `*.home.example.com`; always includes the base name |
@@ -43,6 +44,16 @@ shared with a separate Cloudflare DDNS container.
 separate `/etc/letsencrypt/staging` directory. When testing with Kubernetes,
 `KUBERNETES_SECRET` must end in `-staging` to avoid overwriting the production
 Secret. Do not configure production ingress to use that staging Secret.
+
+`ACME_CERT_MODE` accepts only `ecdsa-p384` and `ecdsa-p256`. Existing ECDSA
+certificates change to the selected curve at their next normal renewal; changing
+the mode does not force reissuance. To keep using P-256, set
+`ACME_CERT_MODE: ecdsa-p256` in the workload's `env` or set `ACME_CERT_MODE` in
+the environment used by Docker Compose.
+
+Both modes are conventional ECDSA. Post-quantum modes are not supported yet:
+adding one will require a compatible ACME client and checking how its certificates
+are published and served.
 
 The token is never logged. Certbot needs it for renewals, so it is written to a
 mode-600 credentials file on the persistent volume and refreshed at startup.

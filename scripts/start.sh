@@ -33,6 +33,13 @@ if [ "$TESTING" = true ] && [ -n "${KUBERNETES_SECRET:-}" ] &&
   fail "TESTING=true requires a KUBERNETES_SECRET ending in -staging (or no Kubernetes Secret)"
 fi
 
+CERT_MODE="${ACME_CERT_MODE-ecdsa-p384}"
+case "$CERT_MODE" in
+  ecdsa-p384) CERT_MODE_ARGS=(--key-type ecdsa --elliptic-curve secp384r1) ;;
+  ecdsa-p256) CERT_MODE_ARGS=(--key-type ecdsa --elliptic-curve secp256r1) ;;
+  *) fail "ACME_CERT_MODE must be ecdsa-p384 or ecdsa-p256" ;;
+esac
+
 PROPAGATION_SECONDS="${CLOUDFLARE_PROPAGATION_SECONDS:-60}"
 [[ "$PROPAGATION_SECONDS" =~ ^[0-9]+$ ]] ||
   fail "CLOUDFLARE_PROPAGATION_SECONDS must be a non-negative integer"
@@ -53,7 +60,7 @@ mkdir -p "$CONFIG_DIR"
 )
 
 CERTBOT_ARGS=(--config-dir "$CONFIG_DIR" --work-dir "$CONFIG_DIR/work"
-  --logs-dir "$CONFIG_DIR/logs" --non-interactive)
+  --logs-dir "$CONFIG_DIR/logs" --non-interactive "${CERT_MODE_ARGS[@]}")
 DOMAIN_ARGS=(-d "$DOMAIN")
 if [ "$WILDCARD" = true ]; then
   DOMAIN_ARGS+=(-d "*.$DOMAIN")
@@ -69,7 +76,7 @@ if [ "$TESTING" = true ]; then
   ISSUE_ARGS+=(--test-cert)
 fi
 
-echo "INFO: Issuing Cloudflare DNS-01 certificate for $DOMAIN (staging=$TESTING)"
+echo "INFO: Checking Cloudflare DNS-01 certificate for $DOMAIN (mode=$CERT_MODE, staging=$TESTING)"
 certbot certonly "${CERTBOT_ARGS[@]}" "${ISSUE_ARGS[@]}" \
   --dns-cloudflare --dns-cloudflare-credentials "$CONFIG_DIR/cloudflare.ini" \
   --dns-cloudflare-propagation-seconds "$PROPAGATION_SECONDS" "${DOMAIN_ARGS[@]}"
