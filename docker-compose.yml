@@ -4,7 +4,8 @@ services:
     volumes:
       - ./certs:/etc/letsencrypt
     environment:
-      CERT_MODE: ${CERT_MODE-ecdsa-p384}
+      KEY_TYPE: ${KEY_TYPE-ecdsa}
+      ELLIPTIC_CURVE: ${ELLIPTIC_CURVE-secp384r1}
       CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN:?Set a zone-scoped Cloudflare API Token}
       LETSENCRYPT_DOMAIN: ${LETSENCRYPT_DOMAIN:?Set your cluster domain}
       LETSENCRYPT_EMAIL: ${LETSENCRYPT_EMAIL:?Set your ACME account email}

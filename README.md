@@ -29,7 +29,8 @@ shared with a separate Cloudflare DDNS container.
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `CERT_MODE` | `ecdsa-p384` | Certificate issuance mode for new certificates and renewals; use `ecdsa-p256` to select P-256 |
+| `KEY_TYPE` | `ecdsa` | Passed directly to Certbot's `--key-type` |
+| `ELLIPTIC_CURVE` | `secp384r1` | Passed directly to Certbot's `--elliptic-curve`; used for ECDSA keys |
 | `CLOUDFLARE_API_TOKEN` | required | Zone-scoped Cloudflare API Token |
 | `LETSENCRYPT_DOMAIN` | required | Lowercase base domain, e.g. `home.example.com` |
 | `LETSENCRYPT_WILDCARD` | `false` | Also request `*.home.example.com`; always includes the base name |
@@ -45,15 +46,13 @@ separate `/etc/letsencrypt/staging` directory. When testing with Kubernetes,
 `KUBERNETES_SECRET` must end in `-staging` to avoid overwriting the production
 Secret. Do not configure production ingress to use that staging Secret.
 
-`CERT_MODE` accepts only `ecdsa-p384` and `ecdsa-p256`. Existing ECDSA
-certificates change to the selected curve at their next normal renewal; changing
-the mode does not force reissuance. To keep using P-256, set
-`CERT_MODE: ecdsa-p256` in the workload's `env` or set `CERT_MODE` in
-the environment used by Docker Compose.
+Certbot and the CA validate these options. To use P-256 instead of P-384, set
+`ELLIPTIC_CURVE: secp256r1` in the workload's `env` or set `ELLIPTIC_CURVE` in
+the environment used by Docker Compose. This replaces `CERT_MODE: ecdsa-p256`.
+Existing ECDSA certificates change curves at their next normal renewal.
 
-Both modes are conventional ECDSA. Post-quantum modes are not supported yet:
-adding one will require a compatible ACME client and checking how its certificates
-are published and served.
+Post-quantum certificates are not supported yet. They will require a compatible
+ACME client and checking how the resulting certificates are published and served.
 
 The token is never logged. Certbot needs it for renewals, so it is written to a
 mode-600 credentials file on the persistent volume and refreshed at startup.
