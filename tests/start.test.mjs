@@ -100,18 +100,19 @@ test('issues base + wildcard and publishes initial and renewed files', t => {
   assert.ok(result.events.some(event => event.tool === 'chown' && event.args.includes('1000:1001')));
 });
 
-for (const [mode, curve] of [
-  [undefined, 'secp384r1'],
-  ['ecdsa-p256', 'secp256r1'],
+for (const [overrides, keyType, curve] of [
+  [{}, 'ecdsa', 'secp384r1'],
+  [{ ELLIPTIC_CURVE: 'secp256r1' }, 'ecdsa', 'secp256r1'],
+  [{ KEY_TYPE: 'rsa' }, 'rsa', 'secp384r1'],
 ]) {
-  test(`uses ${curve} on issuance and renewal without forcing reissuance`, t => {
-    const result = run(t, { CERT_MODE: mode });
+  test(`passes ${keyType} and ${curve} to Certbot on issuance and renewal`, t => {
+    const result = run(t, overrides);
     assert.equal(result.status, 99, result.stderr);
     const certbot = result.events.filter(event => event.tool === 'certbot');
     assert.deepEqual(certbot.map(event => event.args[0]), ['certonly', 'renew']);
     for (const { args } of certbot) {
       assert.ok(args.includes('--key-type'));
-      assert.equal(args[args.indexOf('--key-type') + 1], 'ecdsa');
+      assert.equal(args[args.indexOf('--key-type') + 1], keyType);
       assert.ok(args.includes('--elliptic-curve'));
       assert.equal(args[args.indexOf('--elliptic-curve') + 1], curve);
       assert.ok(!args.includes('--force-renewal'));
@@ -185,8 +186,6 @@ for (const [name, overrides, message] of [
   ['invalid propagation interval', { CLOUDFLARE_PROPAGATION_SECONDS: 'oops' }, /non-negative integer/],
   ['invalid testing flag', { TESTING: 'yes' }, /must be true or false/],
   ['invalid wildcard flag', { LETSENCRYPT_WILDCARD: 'yes' }, /must be true or false/],
-  ['unsupported certificate mode', { CERT_MODE: 'mtc' }, /CERT_MODE must be/],
-  ['empty certificate mode', { CERT_MODE: '' }, /CERT_MODE must be/],
   ['invalid ownership', { GID: 'oops' }, /UID and GID/],
 ]) {
   test(`rejects ${name} before issuing`, t => {
